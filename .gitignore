@@ -1,5 +1,8 @@
 # Imported sources and private saves stay local.
 /data/*
+!/data/seeds/
+/data/seeds/*
+!/data/seeds/names-v1.json
 !/data/scoring-calibration.json
 !/data/wjc-calibration.json
 /assets/

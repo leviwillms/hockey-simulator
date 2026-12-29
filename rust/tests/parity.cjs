@@ -47,7 +47,8 @@ function replaceBlock(text, name, next, replacement) {
 function prepare(dir, useRust) {
   fs.cpSync(path.join(root, 'src'), path.join(dir, 'src'), { recursive: true });
   fs.mkdirSync(path.join(dir, "data"));
-  for (const file of ["wjc-calibration.json", "scoring-calibration.json"]) {
+  fs.mkdirSync(path.join(dir, 'data', 'seeds'));
+  for (const file of ['wjc-calibration.json', 'scoring-calibration.json', 'seeds/names-v1.json']) {
     fs.copyFileSync(path.join(root, "data", file), path.join(dir, "data", file));
   }
   let code = replaceOnce(source, 'return {scouting:Scouting,', 'return {scouting:Scouting,random,');

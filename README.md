@@ -17,6 +17,10 @@ Open `dist/index.html` in a browser. The build embeds the scripts and styles in 
 
 The original private build is available through `npm run build:private`. It requires the matching Phase 3P data, assets and full calibration inputs in a separate private working copy. Run `npm run test:full` there for the original suite. Some tests also need audit fixtures or browser tooling. Keep private inputs and the resulting `Rink-Office.html` out of commits. The public builder selects only the aggregate calibration fields even when private inputs are present.
 
+## Generated names
+
+The [v1 name lists](data/seeds/names-v1.json) are bundled for offline use. Careers keep each assigned name and the list version. List order affects seeded results, so create a new version for additions or reordering. See [ADR-0019](docs/adr/0019-name-seed-data.md).
+
 ## Start here
 
 | Document | What you'll find |
