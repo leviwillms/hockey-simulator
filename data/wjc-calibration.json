@@ -1,0 +1,446 @@
+{
+  "version": 1,
+  "note": "IIHF historical top division; group standings goals include applicable shootout marker. Sandbox priors modeled, not current rankings.",
+  "seasons": [
+    {
+      "year": 2023,
+      "statsSource": "https://www.iihf.com/tournaments/2023/2023-iihf-world-juniors/stats",
+      "standingsSource": "https://www.iihf.com/en/events/2023/wm20/standings/group",
+      "teams": [
+        {
+          "nation": "CZE",
+          "gp": 7,
+          "shots": 248,
+          "gf": 37,
+          "groupGF": 24,
+          "groupGA": 6
+        },
+        {
+          "nation": "USA",
+          "gp": 7,
+          "shots": 276,
+          "gf": 40,
+          "groupGF": 19,
+          "groupGA": 11
+        },
+        {
+          "nation": "CAN",
+          "gp": 7,
+          "shots": 313,
+          "gf": 42,
+          "groupGF": 29,
+          "groupGA": 8
+        },
+        {
+          "nation": "SVK",
+          "gp": 5,
+          "shots": 135,
+          "gf": 17,
+          "groupGF": 14,
+          "groupGA": 12
+        },
+        {
+          "nation": "SWE",
+          "gp": 7,
+          "shots": 220,
+          "gf": 27,
+          "groupGF": 16,
+          "groupGA": 7
+        },
+        {
+          "nation": "FIN",
+          "gp": 5,
+          "shots": 134,
+          "gf": 14,
+          "groupGF": 12,
+          "groupGA": 11
+        },
+        {
+          "nation": "SUI",
+          "gp": 5,
+          "shots": 130,
+          "gf": 12,
+          "groupGF": 11,
+          "groupGA": 12
+        },
+        {
+          "nation": "LAT",
+          "gp": 6,
+          "shots": 159,
+          "gf": 13,
+          "groupGF": 4,
+          "groupGA": 14
+        },
+        {
+          "nation": "GER",
+          "gp": 5,
+          "shots": 112,
+          "gf": 8,
+          "groupGF": 7,
+          "groupGA": 22
+        },
+        {
+          "nation": "AUT",
+          "gp": 6,
+          "shots": 113,
+          "gf": 6,
+          "groupGF": 2,
+          "groupGA": 35
+        }
+      ],
+      "leaderPoints": 23,
+      "leaderSource": "https://www.iihf.com/tournaments/2023/2023-iihf-world-juniors"
+    },
+    {
+      "year": 2024,
+      "statsSource": "https://www.iihf.com/tournaments/2024/2024-iihf-world-juniors/stats",
+      "standingsSource": "https://www.iihf.com/en/events/2024/wm20/standings/group",
+      "teams": [
+        {
+          "nation": "USA",
+          "gp": 7,
+          "shots": 259,
+          "gf": 45,
+          "groupGF": 29,
+          "groupGA": 9
+        },
+        {
+          "nation": "CZE",
+          "gp": 7,
+          "shots": 205,
+          "gf": 30,
+          "groupGF": 17,
+          "groupGA": 13
+        },
+        {
+          "nation": "CAN",
+          "gp": 5,
+          "shots": 158,
+          "gf": 23,
+          "groupGF": 21,
+          "groupGA": 7
+        },
+        {
+          "nation": "SVK",
+          "gp": 5,
+          "shots": 159,
+          "gf": 22,
+          "groupGF": 19,
+          "groupGA": 16
+        },
+        {
+          "nation": "GER",
+          "gp": 5,
+          "shots": 113,
+          "gf": 14,
+          "groupGF": 9,
+          "groupGA": 20
+        },
+        {
+          "nation": "SWE",
+          "gp": 7,
+          "shots": 223,
+          "gf": 27,
+          "groupGF": 17,
+          "groupGA": 5
+        },
+        {
+          "nation": "FIN",
+          "gp": 7,
+          "shots": 214,
+          "gf": 25,
+          "groupGF": 14,
+          "groupGA": 13
+        },
+        {
+          "nation": "NOR",
+          "gp": 5,
+          "shots": 119,
+          "gf": 12,
+          "groupGF": 8,
+          "groupGA": 26
+        },
+        {
+          "nation": "SUI",
+          "gp": 5,
+          "shots": 131,
+          "gf": 13,
+          "groupGF": 11,
+          "groupGA": 20
+        },
+        {
+          "nation": "LAT",
+          "gp": 5,
+          "shots": 118,
+          "gf": 8,
+          "groupGF": 6,
+          "groupGA": 22
+        }
+      ],
+      "leaderPoints": 12,
+      "leaderSource": "https://www.iihf.com/tournaments/2024/2024-iihf-world-juniors"
+    },
+    {
+      "year": 2025,
+      "statsSource": "https://www.iihf.com/tournaments/2025/2025-iihf-world-juniors/stats",
+      "standingsSource": "https://www.iihf.com/en/events/2025/wm20/standings/group",
+      "teams": [
+        {
+          "nation": "CZE",
+          "gp": 7,
+          "shots": 213,
+          "gf": 33,
+          "groupGF": 25,
+          "groupGA": 9
+        },
+        {
+          "nation": "USA",
+          "gp": 7,
+          "shots": 254,
+          "gf": 37,
+          "groupGF": 22,
+          "groupGA": 10
+        },
+        {
+          "nation": "KAZ",
+          "gp": 5,
+          "shots": 94,
+          "gf": 11,
+          "groupGF": 8,
+          "groupGA": 30
+        },
+        {
+          "nation": "SWE",
+          "gp": 7,
+          "shots": 293,
+          "gf": 32,
+          "groupGF": 24,
+          "groupGA": 10
+        },
+        {
+          "nation": "FIN",
+          "gp": 7,
+          "shots": 234,
+          "gf": 22,
+          "groupGF": 10,
+          "groupGA": 8
+        },
+        {
+          "nation": "SVK",
+          "gp": 5,
+          "shots": 151,
+          "gf": 14,
+          "groupGF": 11,
+          "groupGA": 14
+        },
+        {
+          "nation": "LAT",
+          "gp": 5,
+          "shots": 116,
+          "gf": 10,
+          "groupGF": 8,
+          "groupGA": 13
+        },
+        {
+          "nation": "GER",
+          "gp": 5,
+          "shots": 140,
+          "gf": 12,
+          "groupGF": 8,
+          "groupGA": 20
+        },
+        {
+          "nation": "SUI",
+          "gp": 5,
+          "shots": 144,
+          "gf": 12,
+          "groupGF": 10,
+          "groupGA": 15
+        },
+        {
+          "nation": "CAN",
+          "gp": 5,
+          "shots": 205,
+          "gf": 13,
+          "groupGF": 10,
+          "groupGA": 7
+        }
+      ],
+      "leaderPoints": 11,
+      "leaderSource": "https://www.iihf.com/tournaments/2025/2025-iihf-world-juniors"
+    },
+    {
+      "year": 2026,
+      "statsSource": "https://www.iihf.com/tournaments/2026/2026-iihf-world-juniors/stats",
+      "standingsSource": "https://www.iihf.com/tournaments/2026/2026-iihf-world-juniors/standings",
+      "teams": [
+        {
+          "nation": "CAN",
+          "gp": 7,
+          "shots": 247,
+          "gf": 42,
+          "groupGF": 25,
+          "groupGA": 11
+        },
+        {
+          "nation": "DEN",
+          "gp": 5,
+          "shots": 79,
+          "gf": 12,
+          "groupGF": 8,
+          "groupGA": 28
+        },
+        {
+          "nation": "SWE",
+          "gp": 7,
+          "shots": 255,
+          "gf": 35,
+          "groupGF": 21,
+          "groupGA": 8
+        },
+        {
+          "nation": "FIN",
+          "gp": 7,
+          "shots": 221,
+          "gf": 29,
+          "groupGF": 19,
+          "groupGA": 11
+        },
+        {
+          "nation": "CZE",
+          "gp": 7,
+          "shots": 250,
+          "gf": 32,
+          "groupGF": 18,
+          "groupGA": 12
+        },
+        {
+          "nation": "LAT",
+          "gp": 5,
+          "shots": 102,
+          "gf": 12,
+          "groupGF": 9,
+          "groupGA": 17
+        },
+        {
+          "nation": "USA",
+          "gp": 5,
+          "shots": 170,
+          "gf": 20,
+          "groupGF": 17,
+          "groupGA": 15
+        },
+        {
+          "nation": "SVK",
+          "gp": 5,
+          "shots": 138,
+          "gf": 14,
+          "groupGF": 13,
+          "groupGA": 13
+        },
+        {
+          "nation": "GER",
+          "gp": 5,
+          "shots": 130,
+          "gf": 13,
+          "groupGF": 5,
+          "groupGA": 22
+        },
+        {
+          "nation": "SUI",
+          "gp": 5,
+          "shots": 135,
+          "gf": 12,
+          "groupGF": 10,
+          "groupGA": 8
+        }
+      ],
+      "leaderPoints": 15,
+      "leaderSource": "https://www.iihf.com/tournaments/2026/2026-iihf-world-juniors"
+    }
+  ],
+  "benchmark": {
+    "shotsPerTeamGame": 30.384615384615383,
+    "goalsPerTeamGame": 3.641025641025641,
+    "goalsPerShot": 0.11983122362869199,
+    "teamGames": 234,
+    "meanEditionLeaderPoints": 15.25
+  },
+  "nationalPriors": {
+    "CZE": {
+      "attack": 1.379,
+      "defense": 0.761,
+      "groupGames": 16
+    },
+    "USA": {
+      "attack": 1.421,
+      "defense": 0.832,
+      "groupGames": 16
+    },
+    "CAN": {
+      "attack": 1.393,
+      "defense": 0.663,
+      "groupGames": 16
+    },
+    "SVK": {
+      "attack": 1.0,
+      "defense": 0.972,
+      "groupGames": 16
+    },
+    "SWE": {
+      "attack": 1.295,
+      "defense": 0.621,
+      "groupGames": 16
+    },
+    "FIN": {
+      "attack": 0.972,
+      "defense": 0.804,
+      "groupGames": 16
+    },
+    "SUI": {
+      "attack": 0.789,
+      "defense": 0.972,
+      "groupGames": 16
+    },
+    "LAT": {
+      "attack": 0.579,
+      "defense": 1.126,
+      "groupGames": 16
+    },
+    "GER": {
+      "attack": 0.607,
+      "defense": 1.379,
+      "groupGames": 16
+    },
+    "AUT": {
+      "attack": 0.57,
+      "defense": 1.728,
+      "groupGames": 4
+    },
+    "NOR": {
+      "attack": 0.781,
+      "defense": 1.412,
+      "groupGames": 4
+    },
+    "KAZ": {
+      "attack": 0.781,
+      "defense": 1.553,
+      "groupGames": 4
+    },
+    "DEN": {
+      "attack": 0.781,
+      "defense": 1.482,
+      "groupGames": 4
+    },
+    "RUS": {
+      "attack": 1.22,
+      "defense": 0.82,
+      "modeled": true
+    },
+    "BLR": {
+      "attack": 0.68,
+      "defense": 1.45,
+      "modeled": true
+    }
+  }
+}

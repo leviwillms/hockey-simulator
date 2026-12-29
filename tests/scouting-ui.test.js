@@ -1,0 +1,24 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),E=require('../src/engine'),C=require('../src/career');
+let s=E.newGame(1928,'PRO-SJS','Scouting UI'),storage={'rink-office-save-v1':JSON.stringify(s)},els={},listeners={};
+const elem=k=>els[k]||(els[k]={innerHTML:'',textContent:'',className:'',style:{},value:'',focus(){},setSelectionRange(){},click(){}});
+const doc={querySelector:elem,getElementById:elem,addEventListener:(k,fn)=>listeners[k]=fn,body:{appendChild(){}}};
+let ctx={Engine:E,RinkCareer:C,document:doc,window:{scrollTo(){}},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v,removeItem:k=>delete storage[k]},console,Date,JSON,Promise,setTimeout:(fn,ms)=>{if(ms===40)fn();return 1},clearTimeout(){},setInterval:()=>1,clearInterval(){}};
+vm.runInNewContext(fs.readFileSync(require.resolve('../src/ui.js'),'utf8'),ctx);
+function click(action,more={}){let el={dataset:{action,...more},closest:q=>q==='[data-action]'?el:null,matches:()=>false};listeners.click({target:el,preventDefault(){},stopPropagation(){}});}
+let a=E.draftAvailable(s)[0],b=E.draftAvailable(s)[1],c=E.roster(s,s.club)[0];
+click('nav',{to:'draft'});assert(elem('#app').innerHTML.includes('Regional')||elem('#app').innerHTML.includes('matching region'));assert(elem('#app').innerHTML.includes('draft-class-year'));
+click('scout-watch',{id:a.id});click('draft-watch-filter');assert(elem('#app').innerHTML.includes('1 matching prospects'));
+click('scout',{id:a.id});let saved=JSON.parse(storage['rink-office-save-v1']);assert(E.scouting.report(saved,saved.players[a.id]).watching);assert.equal(saved.players[a.id].scouted,1);
+click('player-profile',{id:a.id});assert(elem('#app').innerHTML.includes('Scouting report'));assert(elem('#app').innerHTML.includes('Compare player'));
+const publishedRank=E.scouting.report(saved,saved.players[a.id]).rank,projection=()=>elem('#app').innerHTML.split('class="tile profile-draft-projection"')[1]?.split('</div></div>')[0];
+assert(projection()?.includes('Projected draft position')&&projection().includes('#'+publishedRank+'</strong>')&&projection().includes(a.draftYear+' NHL Draft')&&projection().includes('Round '+Math.ceil(publishedRank/s.leagues.PRO.teams.length)));
+assert(elem('#app').innerHTML.includes('Contract & role'));
+const future=Object.values(s.players).find(x=>E.scouting.eligible(s,x)&&x.draftYear>s.year+1);
+assert(future);click('player-profile',{id:future.id});assert(projection()?.includes(future.draftYear+' NHL Draft'));assert(projection().includes('#'+E.scouting.report(s,future).rank+'</strong>'));
+click('player-profile',{id:c.id});assert(!projection());assert(elem('#app').innerHTML.includes('Current contract'));
+click('player-profile',{id:a.id});
+click('compare-add',{id:a.id});assert(elem('#app').innerHTML.includes('Selected players'));assert(elem('#app').innerHTML.includes('Not fully evaluated'));
+click('compare-add',{id:b.id});assert(elem('#app').innerHTML.includes(E.scouting.report(s,b).low+'–'+E.scouting.report(s,b).high));assert(elem('#app').innerHTML.includes(b.name));
+click('compare-add',{id:c.id});assert(!elem('#app').innerHTML.includes(c.name));click('compare-remove',{id:b.id});click('compare-add',{id:c.id});assert(elem('#app').innerHTML.includes(c.name));assert(elem('#app').innerHTML.includes('Contract term'));
+click('compare-clear');assert(elem('#app').innerHTML.includes('Select a player'));
+console.log('PASS prospect watchlist filter, scouting profile, private estimate, add/remove/clear comparison and full-capacity guard.');

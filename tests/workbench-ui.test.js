@@ -1,0 +1,71 @@
+// Exercises the production delegated handlers and real simulation state.
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),E=require('../src/engine');
+const data={rosters:require('../data/nhl-rosters.json'),stats:require('../data/rating-seeds.json'),legacy:require('../data/legacy-roster-facts.json'),logos:require('../data/logos.json')};
+let elements={},listeners={},storage={};
+const elem=id=>elements[id]||(elements[id]={innerHTML:'',textContent:'',className:'',style:{},value:'',focus(){},setSelectionRange(){},click(){}});
+const doc={querySelector:elem,getElementById:elem,addEventListener:(k,f)=>listeners[k]=f,body:{appendChild(){}}};
+const ctx={Engine:E,RinkCareer:require('../src/career'),document:doc,window:{RINK_DATA:data,scrollTo(){}},localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=v,removeItem:k=>delete storage[k]},console,Date,JSON,Promise,setInterval:()=>1,clearInterval(){},setTimeout:(fn,ms)=>{if(ms===40)fn();return 1},clearTimeout(){}};
+vm.runInNewContext(fs.readFileSync(require.resolve('../src/ui.js'),'utf8').replace("render();if(!restored)","window.workbenchTest={getGame:()=>s,offerPreview,lineCanPlace};render();if(!restored)"),ctx);
+function click(action,more={}){let el={dataset:{action,...more},closest:q=>q==='[data-action]'?el:null,matches:()=>false};listeners.click({target:el,preventDefault(){},stopPropagation(){}})}
+function change(id,value){elem('#'+id).value=value;listeners.change({target:{id,value,classList:{contains:()=>false}}});}
+function input(id,value){elem('#'+id).value=value;listeners.input({target:{id,value,selectionStart:String(value).length,dataset:{}}});}
+elem('#new-team').value='PRO-TOR';elem('#new-gm').value='UI GM';elem('#new-seed').value='7891';click('new-confirm');
+const ui=ctx.window.workbenchTest,s=ui.getGame(),app=()=>elem('#app').innerHTML,modal=()=>elem('#modal').innerHTML,save=()=>JSON.parse(storage['rink-office-save-v1']);
+click('nav',{to:'lines'});
+assert(app().includes('Forward lines')&&app().includes('Penalty kill')&&app().includes('Affiliate roster'));
+click('line-mode',{mode:'Even'});assert(app().includes('Defensive pairings'));assert(!app().includes('<h2>Penalty kill</h2>'));
+let l=E.lineup(s,s.club),a=l.F[0],b=l.F[3];assert(a&&b);
+click('line-pick',{id:a,group:'F'});assert(app().includes('line-target'));
+click('line-place',{group:'D',slot:'0'});assert.equal(E.lineup(s,s.club).F[0],a,'cannot move across group');
+click('line-place',{group:'F',slot:'3'});assert.equal(E.lineup(s,s.club).F[3],a);assert.equal(E.lineup(s,s.club).F[0],b);assert.equal(save().teams[s.club].lineup.F[3],a);
+assert(!app().includes('Coaching philosophy')&&!app().includes('Special-teams tactics')&&app().includes('Chemistry'));
+const beforeStrategy=JSON.stringify(save());click('line-mode',{mode:'Strategy'});assert.equal(JSON.stringify(save()),beforeStrategy,'changing tabs does not alter the save');assert(app().includes('Coaching philosophy')&&app().includes('Special-teams tactics')&&!app().includes('class="deployment-cell')&&!app().includes('Best lines'));
+assert(app().includes('Goaltender rotation')&&app().includes('Faceoff deployment')&&app().includes('Even-strength matchups')&&app().includes('strategy-hero'));
+change('matchup-policy','shutdown');change('matchup-shutdown','2');change('matchup-pair','1');change('matchup-offensive','0');change('matchup-defensive','2');assert.deepEqual(save().teams[s.club].matchupStrategy,{policy:'shutdown',shutdown:2,pair:1,offensive:0,defensive:2});
+change('goalie-regular','tandem');assert.equal(save().teams[s.club].goalieStrategy.regular,'tandem');
+change('goalie-playoffs','workhorse');assert.equal(save().teams[s.club].goalieStrategy.playoffs,'workhorse');
+change('faceoff-offensive',a);assert.equal(save().teams[s.club].faceoffAssignments.offensive,a);
+change('coaching-system','rush');assert.equal(save().teams[s.club].coaching.system,'rush');assert.equal(E.lineup(s,s.club).F[3],a);assert(app().includes('Rush attack'));
+change('special-pp','umbrella');assert.equal(save().teams[s.club].specialTeams.pp,'umbrella');assert(app().includes('Special-teams tactics'));
+click('line-mode',{mode:'Special'});assert(app().includes('Power play')&&!app().includes('Coaching philosophy')&&!app().includes('Special-teams tactics'));assert.equal(E.lineup(s,s.club).F[3],a);
+click('line-mode',{mode:'All'});assert(!app().includes('Coaching philosophy')&&!app().includes('Special-teams tactics')&&app().includes('Penalty kill'));
+click('nav',{to:'staff'});assert(app().includes('Current coaching staff')&&app().includes('Staff market'));change('staff-filter','pp');change('staff-term','1');
+let candidate=Object.values(s.staffPool).find(c=>!c.team&&c.role==='pp'&&E.staffCheck(s,s.club,c.id,1).ok);assert(candidate);
+let capBefore=E.cap(s,s.club);click('staff-hire',{id:candidate.id});assert(modal().includes('Confirm coach appointment'));click('staff-hire-confirm',{id:candidate.id,years:'1'});assert.equal(save().teams[s.club].staff.pp,candidate.id);assert.equal(E.cap(s,s.club),capBefore);
+click('nav',{to:'lines'});
+
+click('line-mode',{mode:'Special'});assert(app().includes('Power play')&&!app().includes('<h2>Forward lines</h2>'));
+l=E.lineup(s,s.club);let f=l.PP[0],d=l.PP[3];assert(f&&d);assert(!ui.lineCanPlace('PP',3,f,l));assert(!ui.lineCanPlace('PP',0,d,l));
+let scratch=E.roster(s,s.club).find(x=>!x.injury&&!x.retired&&x.pos!=='D'&&x.pos!=='G'&&!l.F.includes(x.id));
+if(!scratch){scratch=E.roster(s,s.teams[s.club].affiliate).find(x=>x.pos!=='D'&&x.pos!=='G'&&!x.injury);scratch.team=s.club;scratch.ovr=60;}
+l=E.lineup(s,s.club);assert(!l.F.includes(scratch.id));assert(!ui.lineCanPlace('PP',0,scratch.id,l));
+click('line-mode',{mode:'Depth'});assert(app().includes('Healthy scratch'));click('line-pick',{id:scratch.id});click('line-place',{group:'F',slot:'0'});assert.equal(E.lineup(s,s.club).F[0],scratch.id);
+click('reset-lines');assert(modal().includes('Remove all manual'));click('close-modal');assert(s.teams[s.club].lineup);
+click('reset-lines');click('confirm-reset-lines');assert(!s.teams[s.club].lineup);
+click('nav',{to:'contracts'});assert(app().includes('Available cap')&&app().includes('Final-year contracts')&&app().includes('Five-season cap forecast'));
+click('contract-section',{section:'rights'});assert(app().includes('My unsigned players'));assert(!app().includes('<h2>Active contracts</h2>'));
+let own=Object.values(s.players).filter(x=>!x.retired&&x.rights===s.club&&!E.underContract(s,x));
+let c=own[0];assert(c);input('fa-search',c.name);assert(app().includes(c.name));change('fa-pos',c.pos==='G'?'D':'G');assert(app().includes('No players match the current filters'));click('contract-reset-filters');assert(app().includes(c.name));
+const free={...structuredClone(c),id:'fixture-ufa',name:'Test Market Skater',team:null,rights:null,freeStatus:'UFA',contract:{hit:0,years:0},age:27,ovr:83,pos:'C',qualifying:false};
+s.players[free.id]=free;s.freeAgents.push(free.id);
+click('contract-section',{section:'market'});assert(app().includes('<h2>Free agent market</h2>'));assert(!app().includes('<h2>My unsigned players</h2>'));assert(app().includes(free.name));assert(app().includes('contract-status ufa'));
+change('fa-rating','85');assert(!app().includes(free.name));click('contract-reset-filters');assert(app().includes(free.name));
+click('contract-section',{section:'cap'});assert(app().includes('Salary cap ledger')&&app().includes('Five-season cap forecast'));assert(!app().includes('<h2>Free agent market</h2>'));
+click('contract-section',{section:'active'});assert(app().includes('Final-year contracts')&&app().includes('Active contracts'));
+let player=Object.values(s.players).find(x=>E.underContract(s,x)&&E.organization(s,x)===s.club&&x.contract.years===1&&!x.contract.signedExtension);assert(player);
+click('contract-modal',{id:player.id});assert(modal().includes('contract-preview'));elem('#contract-years').value='3';input('contract-hit','2');assert(elem('#contract-preview').innerHTML.includes('$6.00M'));assert(elem('#contract-preview').innerHTML.includes('current cap unchanged'));
+change('contract-years','4');assert(elem('#contract-preview').innerHTML.includes('$8.00M'));assert(elem('#contract-agent-target').textContent.includes('4 years'));assert(elem('#contract-agent-target').textContent.includes('% of current cap'));click('close-modal');
+assert(E.marketEligible(s,free));
+let before=JSON.stringify(s);let nhl=ui.offerPreview(free,3,2,'NHL'),ahl=ui.offerPreview(free,3,2,'AHL'),loan=ui.offerPreview(free,3,2,'LOAN');
+assert(nhl.includes('$6.00M')&&nhl.includes('Added NHL cap charge'));
+assert(ahl.includes('Buried NHL cap charge')&&ahl.includes('$'+Math.max(0,3-E.buriedLimit(s)).toFixed(2)+'M'));
+assert(loan.includes('Initial NHL cap charge')&&loan.includes('$0.00M'));assert.equal(JSON.stringify(s),before,'preview never mutates simulation');
+assert(ui.offerPreview(free,0,2,'NHL').includes('valid salary'));
+click('contract-section',{section:'waivers'});assert(app().includes('Waiver wire'));click('contract-section',{section:'all'});assert(app().includes('Playing club shows where the player is actually developing'));
+s.phase='resign';click('contract-section',{section:'all'});assert(app().includes('Exclusive re-signing'));assert(app().includes('Free agency opens July 1'));assert(app().indexOf('<h2>My unsigned players</h2>')<app().indexOf('<h2>Final-year contracts</h2>'));assert(!app().includes('Test Market Skater'));
+s.phase='free-agency';click('contract-section',{section:'all'});assert(app().includes('Open free agency')&&app().includes('Test Market Skater'));
+click('nav',{to:'trade'});assert(app().includes('strategy-summary')&&app().includes(' since ')&&app().includes('Preferred payroll'));
+click('nav',{to:'roster'});change('roster-team','PRO-CHI');assert(app().includes('Management direction')&&app().includes('Strategy review history')&&app().includes('Planning reserve')&&app().includes('Roster-building philosophy')&&app().includes('Likely areas to address')&&app().includes(E.rosterConstructionReport(s,'PRO-CHI').name));
+change('roster-team',s.club);assert(!app().includes('Management direction'),'human roster does not show imposed CPU direction');
+console.log('PASS trade and opponent roster UI: saved direction, tenure, preferred payroll, reserve and review history.');
+console.log('PASS workbench UI: scoped lineup views, valid saved swaps, special-team eligibility, dress scratch, reset confirmation, contract sections, combined filter reset, live NHL/AHL/loan/extension estimates without mutation.');

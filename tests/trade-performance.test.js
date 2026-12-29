@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),zlib=require('node:zlib'),Module=require('node:module');
+const E=require('../src/engine');
+const file=path.resolve(__dirname,'../src/engine.js'),mod=new Module(file,module);mod.filename=file;mod.paths=Module._nodeModulePaths(path.dirname(file));
+mod._compile(zlib.gunzipSync(fs.readFileSync(path.join(__dirname,'../audit-evidence/phase3o-engine.js.gz'))).toString(),file);
+const B=mod.exports;
+const s=E.newGame(31992,'PRO-SJS'),a=s.club,b='PRO-CGY';
+const rosterA=E.roster(s,a),rosterB=E.roster(s,b),pa=rosterA.find(p=>p.pos==='C'),pb=rosterB.find(p=>p.pos==='C'),pickA=s.teams[a].picks.filter(p=>p.round===1&&p.year>=s.year+1),pickB=s.teams[b].picks.filter(p=>p.round===1&&p.year>=s.year+1);
+let examples=[];
+for(const p of rosterA.slice(0,6))for(const q of rosterB.slice(0,6))examples.push([[p.id],[q.id],{},{}]);
+assert(pickA.length>=2&&pickB.length>=2);
+examples.push([[pa.id,pickA[0].id],[pb.id],{[pa.id]:35},{}],[[pa.id],[pb.id,pickB[0].id],{[pb.id]:50},{}],[[pickA[0].id],[pb.id],{}, {[pickA[0].id]:{fallback:pickA[1].id,topN:5}}],[[pa.id,pa.id],[pb.id],{},{}],[['invalid'],[pb.id],{},{}],[[pa.id],[],{},{}],[[pa.id],[pb.id],{[pa.id]:55},{}]);
+let rights=rosterA.find(p=>p!==pa&&p.pos==='LW');rights.team=null;rights.rights=a;rights.freeStatus='RFA';rights.contract={hit:0,years:0};rights.qualifying=true;s.freeAgents.push(rights.id);
+examples.push([[rights.id],[pickB[0].id],{},{}]);const before=JSON.stringify(s);
+for(const [offer,ask,ret,prot] of examples)assert.deepStrictEqual(E.evaluateTrade(s,a,b,offer,ask,ret,prot),B.evaluateTrade(s,a,b,offer,ask,ret,prot));
+assert.equal(JSON.stringify(s),before,'evaluation remains read-only');
+// No stale context after a roster/cap or reserve mutation.
+s.salaryCap=E.cap(s,a)-2;
+for(const [offer,ask,ret,prot] of examples.slice(-8))assert.deepStrictEqual(E.evaluateTrade(s,a,b,offer,ask,ret,prot),B.evaluateTrade(s,a,b,offer,ask,ret,prot));
+s.phase='resign'; s.salaryCap=220;
+let accepted=examples.find(([offer,ask,ret,prot])=>E.evaluateTrade(s,a,b,offer,ask,ret,prot).accepted);
+assert(accepted,'fixture has at least one accepted trade');
+const l=structuredClone(s),r=structuredClone(s),[offer,ask,ret,prot]=accepted;
+assert.deepStrictEqual(E.executeTrade(l,a,b,offer,ask,false,ret,prot),B.executeTrade(r,a,b,offer,ask,false,ret,prot));
+assert.equal(JSON.stringify(l),JSON.stringify(r),'executed trade and transaction/event state unchanged');
+console.log('PASS equivalent trade offers, cap/retention/protected picks, RFA rights/invalid offers, read-only context, and exact mutation after accepted trade.');

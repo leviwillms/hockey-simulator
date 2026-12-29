@@ -2,7 +2,20 @@
 
 An offline-first hockey management game about building a franchise over decades. Draft prospects, negotiate contracts, manage the salary cap and see how today's decisions shape a team years later.
 
-**Project status** · The playable prototype is in private testing. This public repository currently contains design documentation. There is no game executable, hosted build or source distribution here yet.
+**Project status** · The Phase 3P JavaScript prototype runs locally with generated player rosters. The public build omits private roster imports, portraits, logos, fonts and saved franchises. It retains team references and aggregate calibration data. See [ADR-0014](docs/adr/0014-public-build-data.md) for the release review still required.
+
+## Play and test
+
+With Node.js 22 or newer and npm, run these commands from the repository root. The public build and tests use built-in Node modules.
+
+```sh
+npm run build
+npm test
+```
+
+Open `dist/index.html` in a browser. The build embeds the scripts and styles in that file. The tests rebuild it, start a generated franchise, advance the simulation, check save serialization and run the self-contained regression suites.
+
+The original private build is available through `npm run build:private`. It requires the matching Phase 3P data, assets and full calibration inputs in a separate private working copy. Run `npm run test:full` there for the original suite. Some tests also need audit fixtures or browser tooling. Keep private inputs and the resulting `Rink-Office.html` out of commits. The public builder selects only the aggregate calibration fields even when private inputs are present.
 
 ## Start here
 
