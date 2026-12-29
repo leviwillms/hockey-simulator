@@ -34,6 +34,16 @@ function replaceOnce(text, marker, replacement) {
   return text.replace(marker, () => replacement);
 }
 
+function replaceBlock(text, name, next, replacement) {
+  const start = 'function ' + name + '(';
+  const end = 'function ' + next + '(';
+  assert.equal(text.split(start).length, 2);
+  assert.equal(text.split(end).length, 2);
+  const from = text.indexOf(start), to = text.indexOf(end);
+  assert.ok(from < to);
+  return text.slice(0, from) + replacement + '\n' + text.slice(to);
+}
+
 function prepare(dir, useRust) {
   fs.cpSync(path.join(root, 'src'), path.join(dir, 'src'), { recursive: true });
   fs.mkdirSync(path.join(dir, "data"));
@@ -51,6 +61,14 @@ function prepare(dir, useRust) {
     const rating = code.split('\n').find(line => line.startsWith('const faceoffRating='));
     assert.ok(rating?.endsWith(';'), 'Check faceoffRating hook');
     code = replaceOnce(code, rating, binding);
+    const adapter = JSON.stringify(path.join(__dirname, 'development-adapter.cjs'));
+    code = replaceBlock(code, 'careerTraits', 'migrateDevelopment', `
+      const { ensureDevelopment, advanceDevelopment, developmentStage } = require(${adapter})(rust, {
+        ensureOnIceAttributes, developmentContext, GOALIE_KEYS, DEVELOPMENT_ATTRS, DEVELOPMENT_VERSION
+      });
+    `);
+    code = replaceBlock(code, 'developmentStage', 'displayPotential', '');
+    code = replaceBlock(code, 'advanceDevelopment', 'generatedPotential', '');
   }
   const file = path.join(dir, 'src/engine.js');
   fs.writeFileSync(file, code);
@@ -100,6 +118,9 @@ function compare(js, port) {
     assert.ok(JSON.stringify(a) === JSON.stringify(b), 'World divergence on day ' + day);
   }
   console.log('PASS identical serialized worlds at creation and after each of 14 days');
+  const development = require('./development.cjs');
+  development.compareWorld(js, port, a, b);
+  development.compareCareers(js, port);
 }
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hockey-parity-'));
@@ -107,7 +128,7 @@ try {
   const candidate = path.join(temp, 'candidate');
   compare(prepare(path.join(temp, 'reference'), false), prepare(candidate, true));
   fs.mkdirSync(path.join(candidate, 'tests'));
-  for (const suite of ['finance.test.js', 'goalie-faceoff.test.js']) {
+  for (const suite of ['finance.test.js', 'goalie-faceoff.test.js', 'development.test.js', 'talent-intake.test.js']) {
     const file = path.join('tests', suite);
     fs.copyFileSync(path.join(root, file), path.join(candidate, file));
     execFileSync(process.execPath, [file], { cwd: candidate, stdio: 'inherit' });

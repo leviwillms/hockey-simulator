@@ -1,4 +1,5 @@
-//! Scalar bindings for differential tests. The production client still runs JS.
+//! Bindings for differential tests. The production client still runs JS.
+mod development;
 use sim_core::{cap, faceoff, faceoff::Position, rng};
 
 #[no_mangle]
