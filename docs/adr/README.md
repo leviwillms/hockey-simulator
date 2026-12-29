@@ -21,10 +21,11 @@ The [architecture proposal](../ARCHITECTURE.md) describes the overall design. Th
 | [ADR-0015](0015-browser-sqlite.md) | Use SQLite on OPFS for browser franchises | Accepted |
 | [ADR-0016](0016-modular-rust-port.md) | Begin a modular Rust port alongside Phase 3P | Accepted |
 | [ADR-0017](0017-player-development.md) | Port annual player development against a frozen season snapshot | Accepted |
+| [ADR-0018](0018-shot-resolution.md) | Port shot generation and conversion before changing game orchestration | Accepted |
 
 ## Recording a decision
 
-1. Check the register before choosing an ID. Copy the [template](template.md) to `NNNN-short-kebab-case-title.md`. Use the next unused four-digit number, currently **0018**. Resolve numbering collisions before merging. Never reuse a published ID.
+1. Check the register before choosing an ID. Copy the [template](template.md) to `NNNN-short-kebab-case-title.md`. Use the next unused four-digit number, currently **0019**. Resolve numbering collisions before merging. Never reuse a published ID.
 2. Document one decision per record. Include the problem, alternatives, consequences and how to verify the outcome. Link evidence when available. Start as **Proposed** and add a row above in the same change.
 3. After review, set the record and index to **Accepted** or **Rejected**. Record the review date and reason. Keep rejected proposals for context. Cite the ADR ID in implementation changes.
 4. To change an accepted decision, write a new ADR. When accepted, mark the old one **Superseded** and link the two records in both directions. Preserve the earlier rationale. Update the overview if the design changes.

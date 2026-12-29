@@ -11,7 +11,7 @@ const wasm = path.resolve(__dirname, '../target/wasm32-unknown-unknown/release/s
 const source = fs.readFileSync(path.join(root, 'src/engine.js'), 'utf8');
 const binding = `
 const binary = require('node:fs').readFileSync(${JSON.stringify(wasm)});
-const rust = new WebAssembly.Instance(new WebAssembly.Module(binary)).exports;
+const rust = new WebAssembly.Instance(new WebAssembly.Module(binary), {math: {exp: Math.exp}}).exports;
 function random(s) {
   // The WebAssembly JS API delivers i32 results as signed integers.
   s.rng = rust.next_word(s.rng) >>> 0;
@@ -70,6 +70,7 @@ function prepare(dir, useRust) {
     code = replaceBlock(code, 'developmentStage', 'displayPotential', '');
     code = replaceBlock(code, 'advanceDevelopment', 'generatedPotential', '');
   }
+  code = require('./shot-adapter.cjs')(code, useRust, replaceOnce, replaceBlock);
   const file = path.join(dir, 'src/engine.js');
   fs.writeFileSync(file, code);
   return require(file);
@@ -118,6 +119,7 @@ function compare(js, port) {
     assert.ok(JSON.stringify(a) === JSON.stringify(b), 'World divergence on day ' + day);
   }
   console.log('PASS identical serialized worlds at creation and after each of 14 days');
+  require('./shots.cjs')(js, port);
   const development = require('./development.cjs');
   development.compareWorld(js, port, a, b);
   development.compareCareers(js, port);
@@ -128,7 +130,8 @@ try {
   const candidate = path.join(temp, 'candidate');
   compare(prepare(path.join(temp, 'reference'), false), prepare(candidate, true));
   fs.mkdirSync(path.join(candidate, 'tests'));
-  for (const suite of ['finance.test.js', 'goalie-faceoff.test.js', 'development.test.js', 'talent-intake.test.js']) {
+  for (const suite of ['finance.test.js', 'goalie-faceoff.test.js', 'development.test.js', 'talent-intake.test.js',
+    'playoff-calibration.test.js', 'tactical-matchups.test.js', 'staff-special-role.test.js']) {
     const file = path.join('tests', suite);
     fs.copyFileSync(path.join(root, file), path.join(candidate, file));
     execFileSync(process.execPath, [file], { cwd: candidate, stdio: 'inherit' });

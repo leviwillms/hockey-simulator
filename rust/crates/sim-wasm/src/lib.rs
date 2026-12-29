@@ -1,5 +1,6 @@
 //! Bindings for differential tests. The production client still runs JS.
 mod development;
+mod shots;
 use sim_core::{cap, faceoff, faceoff::Position, rng};
 
 #[no_mangle]

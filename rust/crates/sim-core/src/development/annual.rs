@@ -209,7 +209,7 @@ pub fn advance(player: &mut Player, d: &mut Profile, grades: &mut Grades, season
     let age = player.age;
     let growth = d.growth(player, season);
     let weights: &[f64] = match player.role {
-        Role::Goalie => &[0.15, 0.15, 0.12, 0.075, 0.075, 0.065, 0.11, 0.08, 0.025, 0.055, 0.035, 0.025, 0.035],
+        Role::Goalie => &crate::GOALIE_WEIGHTS,
         Role::Defense => &[0.17, 0.09, 0.14, 0.25, 0.12, 0.18, 0.05],
         Role::Forward => &[0.21, 0.23, 0.17, 0.12, 0.09, 0.14, 0.04],
     };
