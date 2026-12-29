@@ -1,6 +1,7 @@
 # ADR-0007 — Commit incremental checkpoints to local storage
 
-**Status:** Proposed  
+**Status:** Superseded on 2026-12-29 by [ADR-0015](0015-browser-sqlite.md)
+
 **Recorded:** 2026-12-29
 
 ## Context

@@ -4,13 +4,13 @@
 
 Keep the browser a permanent way to play. Players should be able to open a link, start a franchise without signing in, play offline after setup, and take that franchise to another device. The same hockey rules should apply in a browser, on a phone and on a desktop.
 
-Start by moving the existing JavaScript engine into a dedicated worker and separating active franchise data from history. These changes address the two largest risks to a long career: UI stalls and work that grows with every completed season. Evaluate a Rust implementation only after measuring the resulting engine.
+Start by moving the existing JavaScript engine into a dedicated worker and separating active franchise data from history. These changes address the two largest risks to a long career: UI stalls and work that grows with every completed season. In parallel, [port rules to Rust](adr/0016-modular-rust-port.md) in isolated modules, using Phase 3P as the reference. Measure before changing the playable engine.
 
 ## What players can expect
 
 | Where | How to start | What is stored locally |
 | --- | --- | --- |
-| Web | Open an HTTPS link. Offer installation as a progressive web app (PWA) where supported. | IndexedDB holds franchises. A service worker caches a versioned build and the data required to play offline. |
+| Web | Open an HTTPS link. Offer installation as a progressive web app (PWA) where supported. | [SQLite WASM on OPFS](adr/0015-browser-sqlite.md) stores franchises in the hosted build. A service worker caches a versioned build and the data required to play offline. |
 | Windows, macOS and Linux | Download an installer or application bundle. Evaluate storefronts after direct builds pass testing. | The installed app owns a local SQLite database and supports file import and export. |
 | iOS and Android | Offer the web version first. Test packaged apps through TestFlight and Google Play testing before store submission. | The installed app uses its own local database and the system file picker or share sheet. |
 
@@ -43,7 +43,7 @@ flowchart TB
     Core["One simulation owner · rules, calendar, RNG"]
     Active["Active world · indexes and recent summaries"]
     Storage["Save and history interface"]
-    Web["Web · IndexedDB"]
+    Web["Web · SQLite WASM on OPFS"]
     App["Installed apps · SQLite"]
     File["Portable .rink archive"]
 
@@ -103,7 +103,7 @@ Keep desktop tables and side-by-side trade evaluation. On phones, show each team
 | History | Season summaries, career rows, games and transaction batches | Append once, indexed by franchise, season and entity ID |
 | Local preferences | Theme, layout and accessibility choices | Independent of franchise changes |
 
-Commit related changes in a single IndexedDB or SQLite transaction. Include the expected prior revision, new revision and command receipt. Checkpoint after a management decision, at phase transitions and at bounded intervals during long advances. Start with a maximum of seven simulated days between checkpoints. A forced close can lose uncommitted days, so show the last saved date. Never rely on a final background callback.
+Share versioned migrations between browser and installed clients. Commit related changes in a single SQLite transaction. Include the expected prior revision, new revision and command receipt. Checkpoint after a management decision, at phase transitions and at bounded intervals during long advances. Start with a maximum of seven simulated days between checkpoints. A forced close can lose uncommitted days, so show the last saved date. Never rely on a final background callback.
 
 If the write fails, keep the last committed state, pause further mutations and allow retry or export of the consistent in-memory state. Report the failure visibly. Request persistent browser storage where available and offer periodic backups. Browser data can still be cleared. Keep application caches separate from franchises so an update cannot purge saves.
 
@@ -130,7 +130,7 @@ Use a fictional or otherwise cleared dataset for public builds until redistribut
 
 ## Delivery plan and acceptance tests
 
-Each stage can ship independently once its checks pass. Keep the previous reader and original fixtures for rollback. The stages describe future work.
+Each stage can ship independently once its checks pass. Keep the previous reader and original fixtures for rollback. Rust rule development runs alongside these stages. Stage 6 governs production adoption.
 
 | Stage | Deliverable | Evidence required to proceed |
 | --- | --- | --- |
@@ -139,7 +139,7 @@ Each stage can ship independently once its checks pass. Keep the previous reader
 | 3 · Bound per-day work | Batch indexes, history records, incremental persistence and portable imports. | Compare against full scans. Inject failed writes, concurrent tabs and interrupted migrations. Recover the last complete revision. |
 | 4 · Share a browser build | Responsive hosted alpha and offline installation. | Test online-to-offline launch, upgrades and export on desktop and mobile browsers. No account required. |
 | 5 · Package desktop and mobile | Tauri builds with SQLite, native file access and mobile lifecycle handling. | Resume the same portable save on every target, execute the same decisions and compare the resulting world. |
-| 6 · Reassess the engine | Profile remaining CPU work on reference devices. | If compute still dominates and misses the agreed budgets, prototype one expensive subsystem in Rust. Expand only after end-to-end measurements and parity checks. |
+| 6 · Reassess the engine | Profile remaining CPU work on reference devices. | Consider switching a verified module only after end-to-end measurements and parity checks on both native and WebAssembly builds. |
 
 ### How to measure success
 
@@ -156,12 +156,12 @@ These are **proposed engineering targets** for a reference desktop. Select the e
 | 95th percentile ordinary incremental autosave, through transaction completion | Under 100 ms |
 | Lost or duplicated goals, transactions, pending decisions and draft rights | Zero |
 
-The correctness gate applies even if performance improves. For unchanged JavaScript behavior, compare full serialized states and RNG after matching actions. When storage layout changes, reconstruct a canonical logical state and compare all records, including history. For a Rust trial, specify integer widths, random draws, rounding, ordering and date handling before running the same fixtures natively and in WebAssembly. Stop at the first difference and retain the input that reproduces it.
+The correctness gate applies even if performance improves. For unchanged JavaScript behavior, compare full serialized states and RNG after matching actions. When storage layout changes, reconstruct a canonical logical state and compare all records, including history. For each Rust module, specify integer widths, random draws, rounding, ordering and date handling before running the same fixtures natively and in WebAssembly. Stop at the first difference and retain the input that reproduces it.
 
 ### Decisions deliberately left open
 
 - **Frontend.** Introduce TypeScript at the command boundary first. React is a candidate for the shared UI. Replacing every screen is independent of the performance work.
-- **Engine.** If Rust meets the adoption criteria, compile the same domain code to WebAssembly for the browser and native code for installed builds. Keep files, clocks, threads and database access behind host interfaces. Avoid maintaining two diverging rule implementations.
+- **Engine.** Decide when to enable each Rust module in production using the evidence above. Keep files, clocks, threads and database access behind host interfaces. Avoid maintaining two diverging rule implementations.
 - **Release scope.** Confirm minimum operating systems, device budgets and public data rights before announcing support. Storefronts and cloud sync can follow the offline release.
 
 ## Primary technical references
@@ -170,5 +170,5 @@ The correctness gate applies even if performance improves. For unchanged JavaScr
 - [Rust WebAssembly target and platform limitations](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html)
 - [Worker messaging and data transfer](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers)
 - [PWA installation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable) and [offline caching](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching)
-- [IndexedDB transactions](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) and [browser storage eviction](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
+- [SQLite WASM persistence](https://sqlite.org/wasm/doc/trunk/persistence.md) and [browser storage eviction](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 - [Apple App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/), [TestFlight](https://developer.apple.com/testflight/) and [Google Play test tracks](https://support.google.com/googleplay/android-developer/answer/9845334?hl=en)

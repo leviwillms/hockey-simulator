@@ -1,6 +1,7 @@
 # ADR-0013 — Require performance and parity evidence before adopting Rust
 
-**Status:** Proposed  
+**Status:** Superseded on 2026-12-29 by [ADR-0016](0016-modular-rust-port.md)
+
 **Recorded:** 2026-12-29
 
 ## Context

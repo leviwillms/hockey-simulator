@@ -29,7 +29,11 @@ The original private build is available through `npm run build:private`. It requ
 
 Keep [browser play](docs/adr/0002-offline-browser-play.md) available alongside proposed Windows, macOS, Linux, iOS and Android applications. A player should be able to [transfer a franchise](docs/adr/0008-portable-franchise-saves.md) between devices and resume at the same pending decision.
 
-The current prototype runs a [seeded JavaScript simulation](docs/adr/0003-deterministic-simulation.md). The next design work focuses on long careers. The [trade evaluation cache](docs/adr/0004-trade-evaluation-cache.md) reduced a large late-career delay in one matched test. The proposal separates [background simulation](docs/adr/0005-simulation-worker.md), [incremental saves](docs/adr/0007-incremental-persistence.md) and [gamecast playback](docs/adr/0010-gamecast-playback.md) so each can be measured independently.
+The current prototype runs a [seeded JavaScript simulation](docs/adr/0003-deterministic-simulation.md). The next design work focuses on long careers. The [trade evaluation cache](docs/adr/0004-trade-evaluation-cache.md) reduced a large late-career delay in one matched test. The proposal separates [background simulation](docs/adr/0005-simulation-worker.md), [incremental saves](docs/adr/0015-browser-sqlite.md) and [gamecast playback](docs/adr/0010-gamecast-playback.md) so each can be measured independently.
+
+## Rust migration and storage
+
+The [Rust workspace](rust/README.md) ports rules incrementally under [ADR-0016](docs/adr/0016-modular-rust-port.md). JavaScript remains the playable engine. Cargo is only needed for port development. [ADR-0015](docs/adr/0015-browser-sqlite.md) selects SQLite WASM on OPFS for the hosted browser client. The standalone prototype still uses its original save path.
 
 ## Working on the design
 
